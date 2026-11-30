@@ -20,6 +20,9 @@ $KAFKA_BIN/kafka-topics.sh --bootstrap-server "$BOOTSTRAP_SERVERS" \
   --create --if-not-exists --topic blocked_users --partitions 2 --replication-factor 3 \
   --config cleanup.policy=compact
 
+$KAFKA_BIN/kafka-topics.sh --bootstrap-server "$BOOTSTRAP_SERVERS" \
+  --create --if-not-exists --topic banned_words --partitions 2 --replication-factor 3 \
+  --config cleanup.policy=compact
+
 echo "Топики созданы! Список топиков:"
 $KAFKA_BIN/kafka-topics.sh --bootstrap-server "$BOOTSTRAP_SERVERS" --list
-
