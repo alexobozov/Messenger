@@ -41,10 +41,5 @@ public class BlockProducer {
             }
         });
     }
-
-    public void close() {
-        producer.flush();
-        producer.close();
-    }
 }
 

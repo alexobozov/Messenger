@@ -43,7 +43,7 @@ public class MessageFilterTopology {
         try (Serde<String> stringSerde = Serdes.String();
              MessageSerde messageSerde = new MessageSerde()) {
 
-            // 1. Persistent Store для заблокированных пользователей
+            // Persistent Store для заблокированных пользователей
             Materialized<String, String, KeyValueStore<Bytes, byte[]>> blockedStore =
                     Materialized.<String, String>as(Stores.persistentKeyValueStore(BLOCKED_USERS_STORE))
                             .withKeySerde(stringSerde)
@@ -55,7 +55,7 @@ public class MessageFilterTopology {
                     blockedStore
             );
 
-            // 2. Persistent Store для динамического списка запрещённых слов
+            // Persistent Store для динамического списка запрещённых слов
             Materialized<String, String, KeyValueStore<Bytes, byte[]>> bannedWordsStore =
                     Materialized.<String, String>as(Stores.persistentKeyValueStore(BANNED_WORDS_STORE))
                             .withKeySerde(stringSerde)
@@ -67,7 +67,7 @@ public class MessageFilterTopology {
                     bannedWordsStore
             );
 
-            // 3. Поток сообщений
+            // Поток сообщений
             KStream<String, Message> messagesStream = builder.stream(
                     inputTopic,
                     Consumed.with(stringSerde, messageSerde)
