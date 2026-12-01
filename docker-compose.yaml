@@ -3,7 +3,7 @@ services:
     image: apache/kafka:3.7.0
     container_name: kafka-0
     ports:
-      - "9094:9094" # Внешний порт для подключения локально (из IDE)
+      - "9094:9094"
     environment:
       - KAFKA_NODE_ID=0
       - KAFKA_PROCESS_ROLES=broker,controller
@@ -78,10 +78,35 @@ services:
       - kafka-0
       - kafka-1
       - kafka-2
-    volumes:
-      - ./topics_init.sh:/topics_init.sh:ro
-    entrypoint: [ "/bin/bash" ]
-    command: [ "/topics_init.sh" ]
+    entrypoint: [ "/bin/bash", "-c" ]
+    command:
+      - |
+        set -e
+        BOOTSTRAP_SERVERS="kafka-0:9092,kafka-1:9092,kafka-2:9092"
+        KAFKA_BIN="/opt/kafka/bin"
+
+        echo "Ожидание готовности кластера Kafka..."
+        until $$KAFKA_BIN/kafka-broker-api-versions.sh --bootstrap-server "$$BOOTSTRAP_SERVERS" > /dev/null 2>&1; do
+          sleep 2
+        done
+
+        echo "Создание топиков..."
+        $$KAFKA_BIN/kafka-topics.sh --bootstrap-server "$$BOOTSTRAP_SERVERS" \
+          --create --if-not-exists --topic messages --partitions 2 --replication-factor 3
+
+        $$KAFKA_BIN/kafka-topics.sh --bootstrap-server "$$BOOTSTRAP_SERVERS" \
+          --create --if-not-exists --topic filtered_messages --partitions 2 --replication-factor 3
+
+        $$KAFKA_BIN/kafka-topics.sh --bootstrap-server "$$BOOTSTRAP_SERVERS" \
+          --create --if-not-exists --topic blocked_users --partitions 2 --replication-factor 3 \
+          --config cleanup.policy=compact
+
+        $$KAFKA_BIN/kafka-topics.sh --bootstrap-server "$$BOOTSTRAP_SERVERS" \
+          --create --if-not-exists --topic banned_words --partitions 2 --replication-factor 3 \
+          --config cleanup.policy=compact
+
+        echo "Топики созданы! Список топиков:"
+        $$KAFKA_BIN/kafka-topics.sh --bootstrap-server "$$BOOTSTRAP_SERVERS" --list
 
   ui:
     image: ghcr.io/kafbat/kafka-ui:latest
@@ -96,43 +121,37 @@ services:
       - KAFKA_CLUSTERS_0_BOOTSTRAPSERVERS=kafka-0:9092,kafka-1:9092,kafka-2:9092
       - DYNAMIC_CONFIG_ENABLED=true
 
-  stream-processor:
-    build: .
-    image: messenger-client:latest
+  message-filter:
+    build:
+      context: .
+      dockerfile: MessageFilter/Dockerfile
+    image: messenger-filter:latest
     pull_policy: build
-    container_name: stream-processor
+    container_name: message-filter
     depends_on:
       kafka-init:
         condition: service_completed_successfully
     volumes:
-      - ./src/main/resources/banned_words.txt:/app/banned_words.txt:ro
       - streams_state_data:/var/lib/kafka-streams
-    entrypoint:
-      [
-        "java",
-        "--sun-misc-unsafe-memory-access=allow",
-        "--enable-native-access=ALL-UNNAMED",
-        "-Dfile.encoding=UTF-8",
-        "-cp",
-        "app.jar",
-        "org.example.streams.StreamProcessorApp"
-      ]
     environment:
       - KAFKA_COMMON_BOOTSTRAP_SERVERS=kafka-0:9092,kafka-1:9092,kafka-2:9092
       - KAFKA_TOPIC=messages
       - KAFKA_BLOCKED_TOPIC=blocked_users
+      - KAFKA_BANNED_WORDS_TOPIC=banned_words
       - KAFKA_CONSUME_TOPIC=filtered_messages
-      - BANNED_WORDS_FILE=/app/banned_words.txt
       - KAFKA_STREAMS_STATE_DIR=/var/lib/kafka-streams
 
   client-1:
+    build:
+      context: .
+      dockerfile: MessengerClient/Dockerfile
     image: messenger-client:latest
-    pull_policy: never
+    pull_policy: build
     container_name: client-1
     depends_on:
       kafka-init:
         condition: service_completed_successfully
-      stream-processor:
+      message-filter:
         condition: service_started
     stdin_open: true
     tty: true
@@ -148,7 +167,7 @@ services:
     depends_on:
       kafka-init:
         condition: service_completed_successfully
-      stream-processor:
+      message-filter:
         condition: service_started
     stdin_open: true
     tty: true
@@ -164,7 +183,7 @@ services:
     depends_on:
       kafka-init:
         condition: service_completed_successfully
-      stream-processor:
+      message-filter:
         condition: service_started
     stdin_open: true
     tty: true
@@ -180,7 +199,7 @@ services:
     depends_on:
       kafka-init:
         condition: service_completed_successfully
-      stream-processor:
+      message-filter:
         condition: service_started
     stdin_open: true
     tty: true
@@ -194,4 +213,3 @@ volumes:
   kafka_1_data: {}
   kafka_2_data: {}
   streams_state_data: {}
-
