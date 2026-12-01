@@ -16,6 +16,8 @@ services:
       - KAFKA_INTER_BROKER_LISTENER_NAME=PLAINTEXT
       - KAFKA_CONTROLLER_LISTENER_NAMES=CONTROLLER
 
+      - KAFKA_DEFAULT_REPLICATION_FACTOR=3
+      - KAFKA_MIN_INSYNC_REPLICAS=2
       - KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR=3
       - KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR=3
       - KAFKA_TRANSACTION_STATE_LOG_MIN_ISR=2
@@ -40,6 +42,8 @@ services:
       - KAFKA_INTER_BROKER_LISTENER_NAME=PLAINTEXT
       - KAFKA_CONTROLLER_LISTENER_NAMES=CONTROLLER
 
+      - KAFKA_DEFAULT_REPLICATION_FACTOR=3
+      - KAFKA_MIN_INSYNC_REPLICAS=2
       - KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR=3
       - KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR=3
       - KAFKA_TRANSACTION_STATE_LOG_MIN_ISR=2
@@ -64,6 +68,8 @@ services:
       - KAFKA_INTER_BROKER_LISTENER_NAME=PLAINTEXT
       - KAFKA_CONTROLLER_LISTENER_NAMES=CONTROLLER
 
+      - KAFKA_DEFAULT_REPLICATION_FACTOR=3
+      - KAFKA_MIN_INSYNC_REPLICAS=2
       - KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR=3
       - KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR=3
       - KAFKA_TRANSACTION_STATE_LOG_MIN_ISR=2
@@ -92,17 +98,17 @@ services:
 
         echo "Создание топиков..."
         $$KAFKA_BIN/kafka-topics.sh --bootstrap-server "$$BOOTSTRAP_SERVERS" \
-          --create --if-not-exists --topic messages --partitions 2 --replication-factor 3
+          --create --if-not-exists --topic messages --partitions 3 --replication-factor 3
 
         $$KAFKA_BIN/kafka-topics.sh --bootstrap-server "$$BOOTSTRAP_SERVERS" \
-          --create --if-not-exists --topic filtered_messages --partitions 2 --replication-factor 3
+          --create --if-not-exists --topic filtered_messages --partitions 3 --replication-factor 3
 
         $$KAFKA_BIN/kafka-topics.sh --bootstrap-server "$$BOOTSTRAP_SERVERS" \
-          --create --if-not-exists --topic blocked_users --partitions 2 --replication-factor 3 \
+          --create --if-not-exists --topic blocked_users --partitions 3 --replication-factor 3 \
           --config cleanup.policy=compact
 
         $$KAFKA_BIN/kafka-topics.sh --bootstrap-server "$$BOOTSTRAP_SERVERS" \
-          --create --if-not-exists --topic banned_words --partitions 2 --replication-factor 3 \
+          --create --if-not-exists --topic banned_words --partitions 3 --replication-factor 3 \
           --config cleanup.policy=compact
 
         echo "Топики созданы! Список топиков:"
@@ -134,6 +140,10 @@ services:
     volumes:
       - streams_state_data:/var/lib/kafka-streams
     environment:
+      - LANG=C.UTF-8
+      - LC_ALL=C.UTF-8
+      - JAVA_TOOL_OPTIONS=-Dfile.encoding=UTF-8 -Dsun.stdout.encoding=UTF-8 -Dsun.stderr.encoding=UTF-8
+      - PYTHONIOENCODING=utf-8
       - KAFKA_COMMON_BOOTSTRAP_SERVERS=kafka-0:9092,kafka-1:9092,kafka-2:9092
       - KAFKA_TOPIC=messages
       - KAFKA_BLOCKED_TOPIC=blocked_users
@@ -156,6 +166,10 @@ services:
     stdin_open: true
     tty: true
     environment:
+      - LANG=C.UTF-8
+      - LC_ALL=C.UTF-8
+      - JAVA_TOOL_OPTIONS=-Dfile.encoding=UTF-8 -Dsun.stdout.encoding=UTF-8 -Dsun.stderr.encoding=UTF-8
+      - PYTHONIOENCODING=utf-8
       - KAFKA_COMMON_BOOTSTRAP_SERVERS=kafka-0:9092,kafka-1:9092,kafka-2:9092
       - KAFKA_CONSUMER_GROUP_ID=client-1-group
       - USER_ID=1
@@ -172,6 +186,10 @@ services:
     stdin_open: true
     tty: true
     environment:
+      - LANG=C.UTF-8
+      - LC_ALL=C.UTF-8
+      - JAVA_TOOL_OPTIONS=-Dfile.encoding=UTF-8 -Dsun.stdout.encoding=UTF-8 -Dsun.stderr.encoding=UTF-8
+      - PYTHONIOENCODING=utf-8
       - KAFKA_COMMON_BOOTSTRAP_SERVERS=kafka-0:9092,kafka-1:9092,kafka-2:9092
       - KAFKA_CONSUMER_GROUP_ID=client-2-group
       - USER_ID=2
@@ -188,6 +206,10 @@ services:
     stdin_open: true
     tty: true
     environment:
+      - LANG=C.UTF-8
+      - LC_ALL=C.UTF-8
+      - JAVA_TOOL_OPTIONS=-Dfile.encoding=UTF-8 -Dsun.stdout.encoding=UTF-8 -Dsun.stderr.encoding=UTF-8
+      - PYTHONIOENCODING=utf-8
       - KAFKA_COMMON_BOOTSTRAP_SERVERS=kafka-0:9092,kafka-1:9092,kafka-2:9092
       - KAFKA_CONSUMER_GROUP_ID=client-3-group
       - USER_ID=3
@@ -197,3 +219,4 @@ volumes:
   kafka_1_data: {}
   kafka_2_data: {}
   streams_state_data: {}
+

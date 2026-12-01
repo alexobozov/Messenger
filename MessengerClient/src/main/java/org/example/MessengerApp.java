@@ -12,6 +12,7 @@ import org.example.producer.MessageProducer;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import java.nio.charset.StandardCharsets;
 import java.util.Scanner;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
@@ -45,7 +46,7 @@ public class MessengerApp {
 
         log.info("Клиент запущен (ваш user_id = {}). Введите /help для списка команд или /exit для выхода:", myUserId);
 
-        try (Scanner scanner = new Scanner(System.in)) {
+        try (Scanner scanner = new Scanner(System.in, StandardCharsets.UTF_8)) {
             while (scanner.hasNextLine()) {
                 String input = scanner.nextLine().trim();
                 if ("/exit".equalsIgnoreCase(input) || "exit".equalsIgnoreCase(input)) {
