@@ -13,7 +13,7 @@ public class MessageConsumer extends AbstractConsumerTask {
     private final long currentUserId;
 
     public MessageConsumer(Properties props, String topic, long currentUserId) {
-        super("singleMessageConsumer", createConsumer(props), topic);
+        super("messageConsumer", createConsumer(props), topic);
         this.currentUserId = currentUserId;
     }
 

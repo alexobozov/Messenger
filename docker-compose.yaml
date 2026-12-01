@@ -192,22 +192,6 @@ services:
       - KAFKA_CONSUMER_GROUP_ID=client-3-group
       - USER_ID=3
 
-  client-4:
-    image: messenger-client:latest
-    pull_policy: never
-    container_name: client-4
-    depends_on:
-      kafka-init:
-        condition: service_completed_successfully
-      message-filter:
-        condition: service_started
-    stdin_open: true
-    tty: true
-    environment:
-      - KAFKA_COMMON_BOOTSTRAP_SERVERS=kafka-0:9092,kafka-1:9092,kafka-2:9092
-      - KAFKA_CONSUMER_GROUP_ID=client-4-group
-      - USER_ID=4
-
 volumes:
   kafka_0_data: {}
   kafka_1_data: {}
